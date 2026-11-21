@@ -67,11 +67,15 @@ name = "api"
 version = "0.1.0"
 source = { virtual = "services/api" }
 dependencies = [
+    { name = "core" },
     { name = "fastapi" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "fastapi", specifier = ">=0.165.0" }]
+requires-dist = [
+    { name = "core", editable = "packages/core" },
+    { name = "fastapi", specifier = ">=0.165.0" },
+]
 
 [[package]]
 name = "attrs"
@@ -197,7 +201,7 @@ wheels = [
 [[package]]
 name = "core"
 version = "0.1.0"
-source = { virtual = "packages/core" }
+source = { editable = "packages/core" }
 
 [[package]]
 name = "fastapi"
