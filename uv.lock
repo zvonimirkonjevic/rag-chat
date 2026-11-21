@@ -338,10 +338,22 @@ version = "0.1.0"
 source = { editable = "packages/core" }
 dependencies = [
     { name = "pymupdf" },
+    { name = "utils" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pymupdf", specifier = ">=2.1" }]
+requires-dist = [
+    { name = "pymupdf", specifier = ">=2.1" },
+    { name = "utils", editable = "packages/utils" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=9.2.0" }]
 
 [[package]]
 name = "cryptography"
