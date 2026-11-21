@@ -1,0 +1,13 @@
+[project]
+name = "utils"
+version = "0.1.0"
+description = "Shared helpers (exceptions, logging) used across packages and services."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "loguru>=0.8.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.18,<0.9.0"]
+build-backend = "uv_build"
