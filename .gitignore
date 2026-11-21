@@ -54,6 +54,7 @@ ENV/
 
 # Streamlit secrets
 .streamlit/secrets.toml
+services/streamlit_app/auth.yaml
 
 # IDEs / OS
 .idea/
