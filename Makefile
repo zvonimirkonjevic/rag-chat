@@ -10,7 +10,7 @@ help:
 up:
 	@echo "Building and starting services..."
 	docker compose up --build -d
-	@echo "Services are up: api http://localhost:8000"
+	@echo "Services are up: streamlit http://localhost:8501, api http://localhost:8000"
 
 down:
 	@echo "Stopping services..."

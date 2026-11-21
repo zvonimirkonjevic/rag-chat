@@ -11,3 +11,15 @@ services:
       - ./services/api/src:/app/services/api/src
       - ./packages/core/src:/app/packages/core/src
 
+  streamlit:
+    container_name: rag-chat-streamlit
+    build:
+      context: .
+      dockerfile: services/streamlit_app/environment/Dockerfile
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./services/streamlit_app/src:/app/services/streamlit_app/src
+      # Credentials stay out of the image and are only mounted at runtime.
+      - ./services/streamlit_app/auth.yaml:/app/services/streamlit_app/auth.yaml:ro
+
