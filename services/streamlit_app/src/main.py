@@ -9,7 +9,6 @@ from ui.auth import require_login
 from ui.chat import clear_history, render_chat
 
 st.set_page_config(page_title="RAG Chat")
-st.title("RAG Chat")
 
 require_login(on_logout=clear_history)
 st.sidebar.divider()
