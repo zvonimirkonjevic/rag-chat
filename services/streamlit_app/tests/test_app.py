@@ -56,9 +56,18 @@ def test_session_chats_then_logout_clears_history(app: AppTest):
         ("assistant", "Echo: hello"),
     ]
 
-    app.sidebar.button[0].click().run()
+    app.button(key="Logout").click().run()
     assert len(app.chat_input) == 0
     assert [t.label for t in app.text_input] == ["Username", "Password"]
 
     _log_in(app, PASSWORD)
+    assert len(app.chat_message) == 0
+
+
+def test_clear_chat_button_empties_history(app: AppTest):
+    _log_in(app, PASSWORD)
+    app.chat_input[0].set_value("hello").run()
+    assert len(app.chat_message) == 2
+
+    app.button(key="clear_chat").click().run()
     assert len(app.chat_message) == 0

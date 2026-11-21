@@ -64,6 +64,8 @@ def require_login(on_logout: Callable[[], None] | None = None) -> str:
     st.sidebar.write(f"Signed in as **{st.session_state['name']}**")
     authenticator.logout(
         location="sidebar",
+        # The library only exposes the deprecated flag; Streamlit maps it to width="stretch".
+        use_container_width=True,
         callback=(lambda _: on_logout()) if on_logout else None,
     )
     # A logout click clears the status during this run; rerun to show the login form.

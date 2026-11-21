@@ -12,4 +12,5 @@ st.set_page_config(page_title="RAG Chat")
 st.title("RAG Chat")
 
 require_login(on_logout=clear_history)
+st.sidebar.divider()
 render_chat(echo)

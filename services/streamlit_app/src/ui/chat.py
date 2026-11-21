@@ -16,7 +16,7 @@ def clear_history() -> None:
 
 
 def render_chat(respond: Responder) -> None:
-    """Render the message history and answer each new prompt.
+    """Render the message history, a sidebar button to clear it, and answer each new prompt.
 
     Args:
         respond: Produces the assistant reply for the history so far.
@@ -36,3 +36,10 @@ def render_chat(respond: Responder) -> None:
         history.append({"role": "assistant", "content": reply})
         with st.chat_message("assistant"):
             st.markdown(reply)
+
+    st.sidebar.button(
+        "Clear chat",
+        key="clear_chat",
+        on_click=clear_history,
+        width="stretch",
+    )
