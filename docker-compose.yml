@@ -1,0 +1,13 @@
+services:
+  api:
+    container_name: rag-chat-api
+    build:
+      context: .
+      dockerfile: services/api/environment/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - ./services/api/src:/app/services/api/src
+      - ./packages/core/src:/app/packages/core/src
+
