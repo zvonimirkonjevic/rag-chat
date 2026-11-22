@@ -1,5 +1,6 @@
 """Document endpoints: upload, list, view and delete."""
 import uuid
+from functools import cache
 from typing import Annotated
 
 from fastapi import APIRouter, File, Query, Response
@@ -7,6 +8,8 @@ from fastapi import APIRouter, File, Query, Response
 from core import crud
 from core.database.client import session_scope
 from core.file_processing import process_file, validate_file
+from core.ocr.base import OCRProcessor
+from core.ocr.easyocr import EasyOCRProcessor
 from core.ocr.pymupdf import PyMuPDFProcessor
 from models.files import (
     DocumentDetailResponse,
@@ -21,6 +24,21 @@ MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_FILES = 10
 
 router = APIRouter(tags=["Documents"])
+
+
+@cache
+def get_processors() -> dict[str, OCRProcessor]:
+    """Map each accepted MIME type to its processor, built on first use.
+
+    Cached because loading EasyOCR's models takes seconds and hundreds of MB,
+    so one instance serves every request.
+    """
+    easyocr = EasyOCRProcessor()
+    return {
+        "application/pdf": PyMuPDFProcessor(image_ocr=easyocr),
+        "image/png": easyocr,
+        "image/jpeg": easyocr,
+    }
 
 
 @router.post("/process", response_model=ProcessResponse)
@@ -46,7 +64,7 @@ def process(request: Annotated[ProcessRequest, File()]) -> ProcessResponse:
     if len(request.files) > MAX_FILES:
         raise TooManyFilesError(len(request.files), MAX_FILES)
 
-    processors = {"application/pdf": PyMuPDFProcessor()}
+    processors = get_processors()
     # Reading one byte past the limit detects an oversized file without loading
     # all of it into memory.
     uploads = [(file.filename or "upload", file.file.read(MAX_FILE_BYTES + 1)) for file in request.files]
