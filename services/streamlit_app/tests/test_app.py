@@ -1,4 +1,4 @@
-"""End-to-end tests of the composed Streamlit page (auth + chat + echo)."""
+"""End-to-end tests of the composed Streamlit page (auth + chat), with the API faked."""
 from pathlib import Path
 
 import pytest
@@ -6,7 +6,8 @@ import streamlit_authenticator as stauth
 import yaml
 from streamlit.testing.v1 import AppTest
 
-APP_PATH = Path(__file__).resolve().parents[1] / "src" / "main.py"
+SRC_PATH = Path(__file__).resolve().parents[1] / "src"
+APP_PATH = SRC_PATH / "main.py"
 USERNAME = "tester"
 PASSWORD = "correct-horse"
 
@@ -30,6 +31,15 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AppTest:
     config_path = tmp_path / "auth.yaml"
     config_path.write_text(yaml.safe_dump(config))
     monkeypatch.setenv("AUTH_CONFIG_PATH", str(config_path))
+
+    # AppTest runs the script in this process, so the app imports this same module.
+    monkeypatch.syspath_prepend(str(SRC_PATH))
+    import ui.chat
+
+    def fake_chat(session_id: str, messages: list[dict[str, str]]) -> str:
+        return f"Echo: {messages[-1]['content']}"
+
+    monkeypatch.setattr(ui.chat, "chat", fake_chat)
     return AppTest.from_file(str(APP_PATH), default_timeout=30).run()
 
 
@@ -71,3 +81,18 @@ def test_clear_chat_button_empties_history(app: AppTest):
 
     app.button(key="clear_chat").click().run()
     assert len(app.chat_message) == 0
+
+
+def test_failed_reply_shows_error_and_is_not_kept(app: AppTest, monkeypatch: pytest.MonkeyPatch):
+    import ui.chat
+    from api_client import ApiError
+
+    def failing_chat(session_id: str, messages: list[dict[str, str]]) -> str:
+        raise ApiError("API unreachable")
+
+    monkeypatch.setattr(ui.chat, "chat", failing_chat)
+    _log_in(app, PASSWORD)
+    app.chat_input[0].set_value("hello").run()
+
+    assert [e.value for e in app.error] == ["Could not get an answer: API unreachable"]
+    assert app.session_state["messages"] == [{"role": "user", "content": "hello"}]

@@ -4,7 +4,6 @@ Swap or drop any piece here without touching the others.
 """
 import streamlit as st
 
-from responders import echo
 from ui.auth import require_login
 from ui.chat import clear_history, render_chat
 from ui.files import render_files
@@ -27,7 +26,7 @@ require_login(on_logout=reset_user_state)
 def chat_page() -> None:
     # Separates the chat's sidebar controls from the login block above.
     st.sidebar.divider()
-    render_chat(echo)
+    render_chat()
 
 
 pages = [

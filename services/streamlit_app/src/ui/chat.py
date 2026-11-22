@@ -1,11 +1,10 @@
-"""Chat UI that delegates reply generation to a pluggable responder."""
-from collections.abc import Callable
-
+"""Chat UI that answers from the documents uploaded in the current session."""
 import streamlit as st
 
+from api_client import ApiError, chat
+from ui.session import get_session_id
+
 Message = dict[str, str]
-Responder = Callable[[list[Message]], str]
-"""Takes the full history, ending with the latest user message, and returns the reply."""
 
 
 def clear_history() -> None:
@@ -13,12 +12,8 @@ def clear_history() -> None:
     st.session_state.pop("messages", None)
 
 
-def render_chat(respond: Responder) -> None:
-    """Render the message history, a sidebar button to clear it, and answer each new prompt.
-
-    Args:
-        respond: Produces the assistant reply for the history so far.
-    """
+def render_chat() -> None:
+    """Render the message history, a sidebar button to clear it, and answer each new prompt."""
     history: list[Message] = st.session_state.setdefault("messages", [])
 
     for message in history:
@@ -30,10 +25,16 @@ def render_chat(respond: Responder) -> None:
         with st.chat_message("user"):
             st.markdown(prompt)
 
-        reply = respond(history)
-        history.append({"role": "assistant", "content": reply})
         with st.chat_message("assistant"):
-            st.markdown(reply)
+            try:
+                with st.spinner("Thinking..."):
+                    reply = chat(get_session_id(), history)
+            except ApiError as e:
+                # Not added to the history, so the user can resend without a broken turn in it.
+                st.error(f"Could not get an answer: {e}")
+            else:
+                st.markdown(reply)
+                history.append({"role": "assistant", "content": reply})
 
     st.sidebar.button(
         "Clear chat",

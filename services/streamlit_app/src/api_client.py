@@ -1,4 +1,4 @@
-"""Requests to the RAG chat API's document endpoints."""
+"""Requests to the RAG chat API's document and chat endpoints."""
 import os
 from typing import TypedDict
 
@@ -47,6 +47,18 @@ def _request(method: str, path: str, timeout: float = 10, **kwargs) -> httpx.Res
             message = f"status={response.status_code}"
         raise ApiError(message)
     return response
+
+
+def chat(session_id: str, messages: list[dict[str, str]]) -> str:
+    """Answer the latest user message from the session's documents."""
+    response = _request(
+        "POST",
+        "/chat",
+        json={"session_id": session_id, "messages": messages},
+        # The agent may search documents and reason over them before replying.
+        timeout=120,
+    )
+    return response.json()["reply"]
 
 
 def upload_documents(session_id: str, files: list[UploadedFile]) -> None:

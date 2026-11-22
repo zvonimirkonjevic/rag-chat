@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from core.database.client import init_db
+from routers.chat import router as chat_router
 from routers.files import router as files_router
 from utils.config import Config
 from utils.exceptions import (
@@ -57,6 +58,7 @@ def create_app() -> FastAPI:
     )
     app.add_exception_handler(AppException, handle_app_exception)
     app.include_router(files_router)
+    app.include_router(chat_router)
 
     @app.get("/health", tags=["Health"])
     async def health_check():
