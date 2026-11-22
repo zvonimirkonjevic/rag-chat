@@ -5,7 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.9",
     "pymupdf>=2.1",
+    "sqlalchemy>=2.1.9",
     "utils",
 ]
 
