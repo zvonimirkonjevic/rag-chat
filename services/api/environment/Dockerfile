@@ -14,4 +14,4 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 CMD ["uvicorn", "main:app", "--app-dir", "services/api/src", \
      "--host", "0.0.0.0", "--port", "8000", \
-     "--reload", "--reload-dir", "services/api/src", "--reload-dir", "packages/core/src"]
+     "--reload", "--reload-dir", "services/api/src", "--reload-dir", "packages/core/src", "--reload-dir", "packages/utils/src"]

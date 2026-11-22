@@ -18,6 +18,7 @@ services:
     volumes:
       - ./services/api/src:/app/services/api/src
       - ./packages/core/src:/app/packages/core/src
+      - ./packages/utils/src:/app/packages/utils/src
 
   streamlit:
     container_name: rag-chat-streamlit
@@ -26,6 +27,10 @@ services:
       dockerfile: services/streamlit_app/environment/Dockerfile
     ports:
       - "8501:8501"
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      - api
     volumes:
       - ./services/streamlit_app/src:/app/services/streamlit_app/src
       # Credentials stay out of the image and are only mounted at runtime.
