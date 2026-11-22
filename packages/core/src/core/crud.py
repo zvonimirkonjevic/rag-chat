@@ -14,9 +14,6 @@ from core.database.database_models import ChatSession, Chunk, Document
 from utils.exceptions import SessionDeletedError
 
 
-# Sessions
-
-
 def get_chat_session(db: Session, session_id: uuid.UUID) -> ChatSession | None:
     """Get an active chat session.
 
@@ -93,9 +90,6 @@ def soft_delete_chat_session(db: Session, session_id: uuid.UUID) -> bool:
         .values(deleted_at=func.now())
     )
     return True
-
-
-# Documents
 
 
 def create_document(
@@ -190,9 +184,6 @@ def soft_delete_document(db: Session, document_id: uuid.UUID) -> bool:
         .values(deleted_at=func.now())
     )
     return True
-
-
-# Chunks
 
 
 def create_chunks(

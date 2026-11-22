@@ -1,6 +1,6 @@
 from loguru import logger
 
-# Base exception for the application
+
 class AppException(Exception):
     """Base for application errors that carry a machine-readable type.
 

@@ -15,7 +15,6 @@ from core.database.database_models import Base
 from utils.exceptions import DatabaseError
 
 
-# Module-level singletons
 _engine = None
 _SessionFactory = None
 
