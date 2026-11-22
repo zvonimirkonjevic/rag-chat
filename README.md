@@ -1,6 +1,6 @@
 # rag-chat
 
-A RAG chatbot over your own documents. Upload PDFs, then ask questions about them: an
+A RAG chatbot over your own documents. Upload PDFs or photos, then ask questions about them: an
 agent searches the uploaded documents and answers with references to the files it used.
 
 - **API** (FastAPI): `POST /process` extracts, chunks, embeds and stores documents;
@@ -104,7 +104,8 @@ responses below are real output from the running app.
 
 ### Upload documents: `POST /process`
 
-Multipart form with a `session_id` and up to 10 `files` (PDF, at most 20 MB each).
+Multipart form with a `session_id` and up to 10 `files` (PDF, PNG or JPEG, at most
+20 MB each).
 
 ```bash
 curl -X POST http://localhost:8000/process \
@@ -122,20 +123,20 @@ request and nothing is stored:
 ```bash
 curl -X POST http://localhost:8000/process \
   -F session_id=e6491fee-aaef-4b44-8035-454c26202e8b \
-  -F "files=@data/IMG_9792_.jpeg"
+  -F "files=@docker-compose.yml"
 ```
 
 Response `415 Unsupported Media Type`:
 
 ```json
-{"error_type": "UnsupportedFileTypeError", "message": "unsupported file type: mime_type='image/jpeg', allowed=['application/pdf']"}
+{"error_type": "UnsupportedFileTypeError", "message": "unsupported file type: mime_type=None, allowed=['application/pdf', 'image/jpeg', 'image/png']"}
 ```
 
 | Status | When |
 |---|---|
 | `413` | More than 10 files, or a file over 20 MB |
-| `415` | Not a PDF (detected from the file's bytes, not its name) |
-| `422` | No text could be extracted (for example a scanned PDF) |
+| `415` | Not a PDF, PNG or JPEG (detected from the file's bytes, not its name) |
+| `422` | No text could be extracted (for example a blank page) |
 
 ### Ask a question: `POST /chat`
 
@@ -155,6 +156,14 @@ curl -X POST http://localhost:8000/chat \
 
 ```json
 {"reply": "The invoice total is **$50.10**, and it is billed to **Aaron Bergman**. [Invoice 36258]\n\n### References\n- `invoice_Aaron Bergman_36258.pdf`"}
+```
+
+Photos work the same way. After uploading the receipt photo `data/IMG_9792_.jpeg`
+and asking "Which store is this receipt from and what did the avocados and the
+strawberries cost?":
+
+```json
+{"reply": "The receipt is from **Costco Wholesale, Haggerty warehouse #391** in Livonia, Michigan.\n\n- **Avocados:** $18.xx *(the cents are unclear in the receipt image)*\n- **Strawberries:** **$9.99**\n\n### References\n- `IMG_9792_.jpeg` — receipt store details and item prices."}
 ```
 
 ### List, view and delete documents
@@ -195,10 +204,18 @@ curl -X DELETE "http://localhost:8000/documents/cf1b6ce6-cf6b-4c3e-9df9-d3d95e8f
 - **Validation by content.** The type comes from the file's magic bytes, because
   extensions and client content types can lie. Limits are checked before any
   expensive work.
-- **PyMuPDF for text extraction.** Fast and accurate for PDFs with a text layer,
-  with no system dependencies. It sits behind an `OCRProcessor` interface chosen per
-  MIME type, so an image OCR engine (EasyOCR, Tesseract) or a different PDF parser
-  plugs in without touching the pipeline.
+- **PyMuPDF for PDFs with a text layer.** Reading the embedded text is exact and
+  takes milliseconds: the 32-page Termidor label extracts in about 0.1s.
+- **EasyOCR for images and scanned pages.** PNG and JPEG uploads, and PDF pages
+  without a text layer, are recognised with EasyOCR on the CPU. Measured on the
+  Termidor PDF, OCR took 15 to 18s per page and introduced errors
+  ("termiticidelinsecticide", "0.0g%"), so it is only used where there is no text
+  to read. Photos are downscaled to 2000px first: the 3024x4032 receipt took 164s
+  at full size and 21s downscaled, with the same text.
+- **Pluggable processors.** Both sit behind an `OCRProcessor` interface chosen per
+  MIME type, and the PDF processor takes the image OCR as a constructor argument,
+  so either engine can be swapped (for example Tesseract) without touching the
+  pipeline.
 - **Recursive character chunking** (1000 characters, 200 overlap) from
   `langchain-text-splitters`, which splits on paragraphs, then lines, then words, so
   chunks keep whole sentences where possible.
@@ -247,8 +264,11 @@ services/streamlit_app   Streamlit UI that talks to the API over HTTP
 
 ### Known limitations
 
-- Only PDFs with a text layer: images and scanned PDFs are rejected until an image
-  OCR processor is added.
+- OCR is slow on CPU: a phone photo takes 20 to 45s and each scanned PDF page about
+  15s, and the upload request waits for it. Workers (see the production notes) or a
+  GPU would fix this, and a page limit for scanned PDFs is still missing.
+- The Docker image for the API is about 2.4 GB, mostly torch (CPU-only build,
+  so no CUDA libraries) and EasyOCR's models baked in at build time.
 - Vector-only search can miss exact phrases. In the demo, the answer about golf
   courses misses the label's explicit "DO NOT use on golf course turf" line. Hybrid
   search (full-text plus vectors) and reranking would address this.
