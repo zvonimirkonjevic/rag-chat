@@ -7,8 +7,11 @@ requires-python = ">=3.14"
 dependencies = [
     "core",
     "fastapi>=0.165.0",
+    "python-multipart>=0.0.34",
+    "utils",
     "uvicorn>=0.54.0",
 ]
 
 [tool.uv.sources]
 core = { workspace = true }
+utils = { workspace = true }

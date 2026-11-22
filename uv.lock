@@ -70,6 +70,8 @@ source = { virtual = "services/api" }
 dependencies = [
     { name = "core" },
     { name = "fastapi" },
+    { name = "python-multipart" },
+    { name = "utils" },
     { name = "uvicorn" },
 ]
 
@@ -77,6 +79,8 @@ dependencies = [
 requires-dist = [
     { name = "core", editable = "packages/core" },
     { name = "fastapi", specifier = ">=0.165.0" },
+    { name = "python-multipart", specifier = ">=0.0.34" },
+    { name = "utils", editable = "packages/utils" },
     { name = "uvicorn", specifier = ">=0.54.0" },
 ]
 

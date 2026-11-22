@@ -45,6 +45,26 @@ class FileTooLargeError(AppException):
         )
 
 
+class DocumentNotFoundError(AppException):
+    """The document does not exist, was deleted or belongs to another session."""
+
+    def __init__(self, document_id: str):
+        super().__init__(
+            f"document not found: document_id={document_id}",
+            error_type="DocumentNotFoundError",
+        )
+
+
+class TooManyFilesError(AppException):
+    """The request carries more files than allowed."""
+
+    def __init__(self, count: int, max_files: int):
+        super().__init__(
+            f"too many files: count={count}, max_files={max_files}",
+            error_type="TooManyFilesError",
+        )
+
+
 class EmptyDocumentError(AppException):
     """No text could be extracted from the file, e.g. a scanned PDF."""
 
