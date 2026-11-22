@@ -1725,6 +1725,7 @@ name = "streamlit-app"
 version = "0.1.0"
 source = { virtual = "services/streamlit_app" }
 dependencies = [
+    { name = "httpx" },
     { name = "streamlit" },
     { name = "streamlit-authenticator" },
 ]
@@ -1736,6 +1737,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "streamlit", specifier = ">=1.67.0" },
     { name = "streamlit-authenticator", specifier = ">=0.4.2" },
 ]

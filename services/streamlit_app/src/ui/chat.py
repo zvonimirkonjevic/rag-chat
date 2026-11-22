@@ -7,12 +7,10 @@ Message = dict[str, str]
 Responder = Callable[[list[Message]], str]
 """Takes the full history, ending with the latest user message, and returns the reply."""
 
-_HISTORY_KEY = "messages"
-
 
 def clear_history() -> None:
-    """Forget the current session's chat history."""
-    st.session_state.pop(_HISTORY_KEY, None)
+    """Forget the chat history; the session's documents are kept."""
+    st.session_state.pop("messages", None)
 
 
 def render_chat(respond: Responder) -> None:
@@ -21,7 +19,7 @@ def render_chat(respond: Responder) -> None:
     Args:
         respond: Produces the assistant reply for the history so far.
     """
-    history: list[Message] = st.session_state.setdefault(_HISTORY_KEY, [])
+    history: list[Message] = st.session_state.setdefault("messages", [])
 
     for message in history:
         with st.chat_message(message["role"]):
