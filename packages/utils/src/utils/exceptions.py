@@ -18,6 +18,13 @@ class AppException(Exception):
         return {"error_type": self.error_type, "message": self.message}
 
 
+class DatabaseError(AppException):
+    """The database is unavailable or used before initialization."""
+
+    def __init__(self, message: str):
+        super().__init__(message, error_type="DatabaseError")
+
+
 class FileTooLargeError(AppException):
     """The file exceeds the size limit."""
 
