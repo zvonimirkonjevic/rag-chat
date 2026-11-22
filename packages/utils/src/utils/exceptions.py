@@ -25,6 +25,16 @@ class DatabaseError(AppException):
         super().__init__(message, error_type="DatabaseError")
 
 
+class SessionDeletedError(AppException):
+    """The chat session was soft-deleted, so its id cannot be reused."""
+
+    def __init__(self, session_id: str):
+        super().__init__(
+            f"session deleted: session_id={session_id}",
+            error_type="SessionDeletedError",
+        )
+
+
 class FileTooLargeError(AppException):
     """The file exceeds the size limit."""
 
