@@ -6,8 +6,7 @@ from fastapi import APIRouter, File, Query, Response
 
 from core import crud
 from core.database.client import session_scope
-from core.file_processing import process_file
-from core.files import validate_file
+from core.file_processing import process_file, validate_file
 from core.ocr.pymupdf import PyMuPDFProcessor
 from models.files import (
     DocumentDetailResponse,
