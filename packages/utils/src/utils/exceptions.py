@@ -45,6 +45,16 @@ class FileTooLargeError(AppException):
         )
 
 
+class EmptyDocumentError(AppException):
+    """No text could be extracted from the file, e.g. a scanned PDF."""
+
+    def __init__(self, filename: str):
+        super().__init__(
+            f"no text extracted: filename={filename!r}",
+            error_type="EmptyDocumentError",
+        )
+
+
 class UnsupportedFileTypeError(AppException):
     """The file's type is unknown or has no processor."""
 
