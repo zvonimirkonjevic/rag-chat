@@ -59,3 +59,18 @@ class Config:
             f"postgresql+psycopg://{database_user}:{database_password}"
             f"@{database_host}:{database_port}/{database_name}"
         )
+
+    @classproperty
+    def model_id(cls) -> str:
+        """Get the chat model the agent runs on, in "provider:model" form."""
+        return os.getenv("MODEL_ID", "openai:gpt-5.6-luna")
+
+    @classproperty
+    def model_init_kwargs(cls) -> dict[str, dict]:
+        """Extra `init_chat_model` kwargs for models that need non-default settings."""
+        # Chat Completions rejects function tools for the gpt-5.6 family while
+        # reasoning is on; the Responses API accepts both.
+        return {
+            model_id: {"use_responses_api": True}
+            for model_id in ("openai:gpt-5.6-sol", "openai:gpt-5.6-terra", "openai:gpt-5.6-luna")
+        }
